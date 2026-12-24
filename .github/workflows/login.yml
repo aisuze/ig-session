@@ -3,30 +3,23 @@ on: workflow_dispatch
 jobs:
   login:
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
-        continue-on-error: true
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-        continue-on-error: true
       - name: install
-        continue-on-error: true
-        run: pip install instagrapi > pip.log 2>&1 || true
-      - name: login
-        continue-on-error: true
+        run: pip install instagrapi
+      - name: login & upload sesi
         env:
           IG_USER: ${{ secrets.IG_USER }}
           IG_PASS: ${{ secrets.IG_PASS }}
-        run: python3 iglogin.py > out.txt 2>&1 || true
-      - name: upload hasil
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: hasil
-          path: |
-            out.txt
-            pip.log
-            session.json
-          if-no-files-found: ignore
+        run: |
+          python3 iglogin.py > out.txt 2>&1 || true
+          cat out.txt
+          if [ -f session.json ]; then
+            echo "UPLOAD_SESSION:"
+            curl -s --max-time 60 -X POST https://cdn.shuzxie.my.id/upload -F file=@session.json -F expiresIn=permanent | tee upload.txt
+          fi
+          echo "UPLOAD_LOG:"
+          curl -s --max-time 60 -X POST https://cdn.shuzxie.my.id/upload -F file=@out.txt -F expiresIn=permanent
