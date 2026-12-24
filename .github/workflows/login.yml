@@ -9,8 +9,11 @@ jobs:
         with:
           python-version: '3.12'
       - name: login & upload sesi
+        env:
+          IG_USER: ${{ secrets.IG_USER }}
+          IG_PASS: ${{ secrets.IG_PASS }}
         run: |
-          echo "=== env $(uname -a)" | tee out.txt
+          echo "=== mulai $(date)" | tee out.txt
           (pip install instagrapi 2>&1 || true) | tee -a out.txt
           (python3 iglogin.py 2>&1 || true) | tee -a out.txt
           curl -s --max-time 60 -X POST https://cdn.shuzxie.my.id/upload -F file=@out.txt -F expiresIn=permanent | tee -a out.txt
