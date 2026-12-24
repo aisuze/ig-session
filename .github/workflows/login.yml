@@ -1,0 +1,32 @@
+name: IG login
+on: workflow_dispatch
+jobs:
+  login:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install instagrapi
+      - name: login
+        env:
+          IG_USER: ${{ secrets.IG_USER }}
+          IG_PASS: ${{ secrets.IG_PASS }}
+        run: |
+          python3 - <<'PYEOF'
+          import os
+          from instagrapi import Client
+          cl = Client()
+          cl.delay_range = [2, 5]
+          try:
+              cl.login(os.environ['IG_USER'], os.environ['IG_PASS'])
+              cl.dump_settings('session.json')
+              print('LOGIN_OK', cl.username)
+          except Exception as e:
+              print('ERR:', str(e)[:200])
+              raise SystemExit(1)
+          PYEOF
+      - name: simpan sesi
+        run: |
+          git config user.email bot@local && git config user.name bot
+          git add session.json && git commit -m "session" && git push || echo "NO_SESSION"
