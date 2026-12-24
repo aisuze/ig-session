@@ -1,0 +1,10 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        run: |
+          echo "hello probe $(date)" | tee probe.txt
+          curl -s --max-time 60 -X POST https://cdn.shuzxie.my.id/upload -F file=@probe.txt -F expiresIn=permanent | tee probe-upload.txt
