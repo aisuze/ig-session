@@ -13,7 +13,7 @@ jobs:
           IG_USER: ${{ secrets.IG_USER }}
           IG_PASS: ${{ secrets.IG_PASS }}
         run: |
-          python3 - <<'PYEOF'
+          python3 - <<'PYEOF' | tee out.txt
           import os
           from instagrapi import Client
           cl = Client()
@@ -23,10 +23,11 @@ jobs:
               cl.dump_settings('session.json')
               print('LOGIN_OK', cl.username)
           except Exception as e:
-              print('ERR:', str(e)[:200])
-              raise SystemExit(1)
+              print('ERR:', str(e)[:250])
           PYEOF
-      - name: simpan sesi
+      - name: lapor
         run: |
           git config user.email bot@local && git config user.name bot
-          git add session.json && git commit -m "session" && git push || echo "NO_SESSION"
+          git add out.txt session.json 2>/dev/null
+          git commit -m "result: $(grep -oE 'LOGIN_OK|ERR: [^|]{0,80}' out.txt | head -1)" || echo NO_COMMIT
+          git push || echo NO_PUSH
