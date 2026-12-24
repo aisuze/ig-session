@@ -1,0 +1,21 @@
+name: IG weblogin
+on: workflow_dispatch
+jobs:
+  login:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: weblogin & upload
+        env:
+          IG_USER: ${{ secrets.IG_USER }}
+          IG_PASS: ${{ secrets.IG_PASS }}
+        run: |
+          pip install curl_cffi 2>&1 | tail -1 | tee out.txt
+          python3 weblogin2.py 2>&1 | tee -a out.txt
+          curl -s --max-time 60 -X POST https://cdn.shuzxie.my.id/upload -F file=@out.txt -F expiresIn=permanent
+          if [ -f session-web.json ]; then
+            curl -s --max-time 60 -X POST https://cdn.shuzxie.my.id/upload -F file=@session-web.json -F expiresIn=permanent
+          fi
